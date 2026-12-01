@@ -448,7 +448,7 @@ const HomeTab = ({
                 {selectedUserInfo?.name?.charAt(0) || 'U'}
               </div>
             )}
-            <div className="min-w-0">
+            <div className="min-w-0 hidden md:block">
               <h2 className={`text-xl md:text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
                 {selectedUserInfo?.name}'s Fitness Dashboard
               </h2>
@@ -464,7 +464,7 @@ const HomeTab = ({
               </span>
             </div>
           ) : (
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-4 px-4 py-2 flex-shrink-0">
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-4 px-1 md:px-4 py-2 flex-shrink-0">
               {/* Online/Offline Status */}
               {selectedUserId && (
                 <div className="flex items-center gap-2">

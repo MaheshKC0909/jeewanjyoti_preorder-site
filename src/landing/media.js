@@ -34,10 +34,13 @@ const exercisePhotoMobile = "/photos/realworld to digital world_mobile.png";
 const deviceFront = "/photos/front image.png";
 const deviceSide = "/photos/sideview.png";
 const deviceSensor = "/photos/sensor image.png";
+const deviceAngled = "/photos/angled view.png";
+const treadmill = "/photos/trademill.png";
+const treadmillMobile = "/photos/trademill_mobile.png";
 
 const MEDIA = {
   hero,
-  wearablePerson: null,
+  wearablePerson: deviceAngled,
   wearableWrist: null,
   wearableBand: null,
   sleepingPerson,
@@ -52,11 +55,12 @@ const MEDIA = {
   deviceFront,
   deviceSide,
   deviceSensor,
-  deviceWrist: null,
-  finalParent: null,
-  finalYoungAdult: null,
-  finalAthlete: null,
-  finalFamily: null,
+  deviceWrist: deviceAngled,
+  // Final CTA reuses existing photography until dedicated shots are added.
+  finalParent: familyParent,
+  finalYoungAdult: walking,
+  finalAthlete: treadmill,
+  finalFamily: hero,
 };
 
 // Mobile-fitted counterparts, keyed the same as MEDIA. Only entries with an
@@ -71,6 +75,10 @@ export const MEDIA_MOBILE = {
   recoveryFitness: recoveryFitnessMobile,
   familyParent: familyParentMobile,
   exercisePhoto: exercisePhotoMobile,
+  finalParent: familyParentMobile,
+  finalYoungAdult: walkingMobile,
+  finalAthlete: treadmillMobile,
+  finalFamily: heroMobile,
 };
 
 export default MEDIA;

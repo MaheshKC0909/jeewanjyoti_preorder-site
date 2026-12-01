@@ -4,15 +4,18 @@ import { useLocalScroll, Visual } from "./shared";
 
 const EASE = cubicBezier(0.16, 1, 0.3, 1); // premium expo-out
 
-function FlowNode({ Icon, label, progress, at }) {
+function FlowNode({ icon, label, progress, at }) {
+  const NodeIcon = icon;
   const opacity = useTransform(progress, [at, at + 0.1], [0, 1], { ease: EASE });
   const y = useTransform(progress, [at, at + 0.1], [14, 0], { ease: EASE });
   const iconScale = useTransform(progress, [at, at + 0.06, at + 0.12], [0.6, 1.15, 1]);
+  const ring = useTransform(progress, [at, at + 0.04, at + 0.12], [0, 1, 0.35]);
 
   return (
     <Motion.div style={{ opacity, y }} className="flex items-center gap-3">
-      <Motion.div style={{ scale: iconScale }} className="rounded-full bg-white/10 p-2.5 ring-1 ring-white/10">
-        <Icon className="h-4 w-4 text-[#45c59b]" />
+      <Motion.div style={{ scale: iconScale }} className="relative rounded-full bg-white/10 p-2.5 ring-1 ring-white/10">
+        <Motion.span style={{ opacity: ring }} className="absolute -inset-1 rounded-full ring-2 ring-[#45c59b]/60 shadow-[0_0_16px_rgba(69,197,155,.5)]" />
+        <NodeIcon className="h-4 w-4 text-[#45c59b]" />
       </Motion.div>
       <span className="jj-mono text-xs uppercase tracking-[.16em] text-white/70">{label}</span>
     </Motion.div>
@@ -22,11 +25,19 @@ function FlowNode({ Icon, label, progress, at }) {
 function FlowConnector({ progress, at }) {
   const scaleY = useTransform(progress, [at, at + 0.08], [0, 1], { ease: EASE });
   return (
-    <div className="relative ml-4 h-5 w-px overflow-hidden bg-white/10">
+    <div className="relative ml-4 h-5 w-px bg-white/10">
       <Motion.div
         style={{ scaleY }}
         className="absolute inset-0 origin-top bg-gradient-to-b from-[#45c59b] to-[#45c59b]/20"
       />
+      {/* a data packet keeps travelling down the link once it's connected */}
+      <Motion.span style={{ opacity: scaleY }} className="absolute -left-[2px] top-0 h-[5px] w-[5px]">
+        <Motion.span
+          className="block h-full w-full rounded-full bg-[#7ee6bd] shadow-[0_0_8px_rgba(69,197,155,.9)]"
+          animate={{ y: [0, 16], opacity: [0, 1, 0] }}
+          transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </Motion.span>
     </div>
   );
 }
@@ -45,8 +56,9 @@ export default function FamilyMonitoring() {
   const glowOpacity = useTransform(progress, [0, 0.3, 0.6], [0.5, 0.9, 0.3]);
   const glowScale = useTransform(progress, [0, 0.6], [0.8, 1.3], { ease: EASE });
 
-  const chipsOpacity = useTransform(progress, [0.2, 0.32], [0, 1], { ease: EASE });
-  const chipsY = useTransform(progress, [0.2, 0.32], [12, 0], { ease: EASE });
+  // chips share the right-hand column with the flow card, so they leave before it arrives
+  const chipsOpacity = useTransform(progress, [0.18, 0.26, 0.3, 0.35], [0, 1, 1, 0]);
+  const chipsY = useTransform(progress, [0.18, 0.26, 0.3, 0.35], [16, 0, 0, -16]);
 
   const flowOpacity = useTransform(progress, [0.34, 0.44, 0.85, 0.95], [0, 1, 1, 0]);
 
@@ -72,8 +84,10 @@ export default function FamilyMonitoring() {
           style={{ scale: photoScale, opacity: photoOpacity, filter: photoFilter, transformOrigin: "70% 45%" }}
           className="absolute inset-0"
         >
-          <Visual id="familyParent" tone="ember" label="parent in Nepal wearing the band" className="h-full w-full" overlay="left" />
+          <Visual id="familyParent" tone="ember" className="h-full w-full" overlay="left" />
         </Motion.div>
+        {/* the photo carries its own UI graphics, so give the headline a solid backdrop */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#10211d]/90 via-[#10211d]/55 to-[#10211d]/10" />
 
         <Motion.div style={{ opacity: chipsOpacity, y: chipsY }} className="pointer-events-none absolute right-[14%] top-[30%] flex flex-col gap-3">
           <div className="rounded-2xl border border-white/15 bg-white/10 p-4 text-white backdrop-blur-xl">
@@ -97,16 +111,16 @@ export default function FamilyMonitoring() {
 
         <div className="relative mx-auto flex h-full max-w-7xl items-center px-6 lg:px-10">
           <div className="grid w-full items-center gap-10 lg:grid-cols-2">
-            <div className="relative h-[100px] max-w-xl sm:h-[130px]">
+            <div className="relative h-[96px] max-w-xl sm:h-[130px]">
               <Motion.h2
                 style={{ opacity: headlineAOpacity, y: headlineAY }}
-                className="absolute inset-0 text-5xl font-semibold leading-[1] tracking-[-.05em] text-white sm:text-6xl"
+                className="absolute inset-0 text-[2.1rem] font-semibold leading-[1] tracking-[-.05em] text-white sm:text-6xl"
               >
                 Care doesn't stop<br /><span className="text-[#45c59b]">at distance.</span>
               </Motion.h2>
               <Motion.h2
                 style={{ opacity: headlineBOpacity, y: headlineBY }}
-                className="absolute inset-0 text-5xl font-semibold leading-[1] tracking-[-.05em] text-white sm:text-6xl"
+                className="absolute inset-0 text-[2.1rem] font-semibold leading-[1] tracking-[-.05em] text-white sm:text-6xl"
               >
                 Be there.<br /><span className="text-[#45c59b]">Even when you can't.</span>
               </Motion.h2>
@@ -114,13 +128,13 @@ export default function FamilyMonitoring() {
 
             <div className="flex flex-col items-start gap-5">
               <Motion.div style={{ opacity: flowOpacity }} className="flex flex-col gap-4 rounded-[1.6rem] border border-white/10 bg-white/[.04] p-6 backdrop-blur-sm">
-                <FlowNode Icon={MapPin} label="Nepal" progress={progress} at={0.34} />
+                <FlowNode icon={MapPin} label="Nepal" progress={progress} at={0.34} />
                 <FlowConnector progress={progress} at={0.4} />
-                <FlowNode Icon={Cloud} label="Digital Care Cloud" progress={progress} at={0.44} />
+                <FlowNode icon={Cloud} label="Digital Care Cloud" progress={progress} at={0.44} />
                 <FlowConnector progress={progress} at={0.5} />
-                <FlowNode Icon={Smartphone} label="Mobile phone" progress={progress} at={0.54} />
+                <FlowNode icon={Smartphone} label="Mobile phone" progress={progress} at={0.54} />
                 <FlowConnector progress={progress} at={0.6} />
-                <FlowNode Icon={Users} label="Family abroad" progress={progress} at={0.64} />
+                <FlowNode icon={Users} label="Family abroad" progress={progress} at={0.64} />
               </Motion.div>
 
               <Motion.div

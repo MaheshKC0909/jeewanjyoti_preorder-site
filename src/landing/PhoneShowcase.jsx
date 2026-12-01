@@ -1,11 +1,20 @@
 import { motion as Motion, useTransform } from "framer-motion";
-import { Moon, Sparkles } from "lucide-react";
+import { Home, Moon, Sparkles, User } from "lucide-react";
 import { Kicker, Reveal, useLocalScroll } from "./shared";
 
 function PhoneFrame({ children }) {
   return (
-    <div className="h-[440px] w-[220px] rounded-[2.4rem] border-[6px] border-[#0d1b17] bg-[#10211d] p-2 shadow-2xl sm:h-[520px] sm:w-[260px]">
-      <div className="h-full w-full overflow-hidden rounded-[1.9rem] bg-[#f2f7f3] p-5 text-[#10211d]">{children}</div>
+    <div className="relative h-[400px] w-[200px] rounded-[2.4rem] border-[6px] border-[#0d1b17] bg-[#10211d] p-2 shadow-[0_40px_100px_rgba(0,0,0,.55),0_0_0_1px_rgba(255,255,255,.06)] sm:h-[520px] sm:w-[260px]">
+      <div className="absolute left-1/2 top-3.5 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-[#0d1b17]" />
+      <div className="relative h-full w-full overflow-hidden rounded-[1.9rem] bg-[#f2f7f3] p-5 pt-9 text-[#10211d]">
+        {children}
+        {/* app tab bar */}
+        <div className="absolute inset-x-3 bottom-3 hidden items-center sm:flex justify-around rounded-2xl bg-white/90 py-2.5 shadow-[0_4px_20px_rgba(16,33,29,.08)]">
+          {[Home, Moon, Sparkles, User].map((TabIcon, i) => (
+            <TabIcon key={i} className={`h-4 w-4 ${i === 0 ? "text-[#0d8b68]" : "text-[#9db1a9]"}`} />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -37,9 +46,25 @@ function SleepScreen() {
       <h3 className="mt-4 text-xl font-semibold">Sleep</h3>
       <p className="mt-1 text-4xl font-semibold tracking-[-.05em]">7h 42m</p>
       <div className="mt-6 flex h-24 items-end gap-1.5">
-        {bars.map((h, i) => <div key={i} className={`flex-1 rounded-t ${i > 3 && i < 8 ? "bg-[#0d8b68]" : "bg-[#0d8b68]/25"}`} style={{ height: `${h}%` }} />)}
+        {bars.map((h, i) => (
+          <Motion.div
+            key={i}
+            initial={{ height: 0 }}
+            whileInView={{ height: `${h}%` }}
+            viewport={{ once: false, amount: 0.5 }}
+            transition={{ delay: 0.2 + i * 0.04, type: "spring", stiffness: 200, damping: 20 }}
+            className={`flex-1 rounded-t ${i > 3 && i < 8 ? "bg-[#0d8b68]" : "bg-[#0d8b68]/25"}`}
+          />
+        ))}
       </div>
-      <p className="mt-4 text-xs text-[#71837d]">Deep sleep 1h 42m · REM 1h 58m</p>
+      <div className="mt-5 space-y-2 text-xs">
+        {[["Deep", "1h 42m", "bg-[#0d8b68]"], ["REM", "1h 58m", "bg-[#45c59b]"], ["Light", "4h 02m", "bg-[#0d8b68]/25"]].map(([l, v, c]) => (
+          <div key={l} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 shadow-sm">
+            <span className="flex items-center gap-2 text-[#71837d]"><span className={`h-2 w-2 rounded-full ${c}`} />{l}</span>
+            <span className="font-semibold">{v}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -65,7 +90,8 @@ const PHONES = [
   { label: "AI insights", Screen: AIScreen },
 ];
 
-function Phone({ index, progress, Screen }) {
+function Phone({ index, progress }) {
+  const Screen = PHONES[index].Screen;
   const n = PHONES.length;
   const step = 1 / n;
   const center = index * step + step / 2;
@@ -82,21 +108,36 @@ function Phone({ index, progress, Screen }) {
   );
 }
 
+function Caption({ index, progress, label }) {
+  const step = 1 / PHONES.length;
+  const center = index * step + step / 2;
+  const opacity = useTransform(progress, [center - step * 0.5, center - step * 0.3, center + step * 0.3, center + step * 0.5], [index === 0 ? 1 : 0, 1, 1, index === PHONES.length - 1 ? 1 : 0]);
+  const y = useTransform(progress, [center - step * 0.5, center - step * 0.3], [index === 0 ? 0 : 10, 0]);
+  return (
+    <Motion.p style={{ opacity, y }} className="jj-mono absolute inset-x-0 text-center text-xs uppercase tracking-[.24em] text-white/55">
+      {String(index + 1).padStart(2, "0")} / {String(PHONES.length).padStart(2, "0")} · {label}
+    </Motion.p>
+  );
+}
+
 export default function PhoneShowcase() {
   const [ref, progress] = useLocalScroll(["start start", "end end"]);
 
   return (
     <section ref={ref} className="jj-dark relative h-[400vh]">
       <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden px-6" style={{ perspective: 1400 }}>
-        <Reveal className="mb-10 text-center">
+        <Reveal className="mb-6 text-center sm:mb-8">
           <Kicker index={6} tone="dark">The mobile app</Kicker>
           <h2 className="mt-4 text-4xl font-semibold text-white sm:text-6xl">One app.<br /><span className="text-[#45c59b]">Everything connected.</span></h2>
         </Reveal>
-        <div className="relative flex h-[560px] w-full items-center justify-center">
-          {PHONES.map((p, i) => <Phone key={p.label} index={i} progress={progress} Screen={p.Screen} />)}
+        <div className="relative flex h-[420px] w-full items-center justify-center sm:h-[540px] [@media(min-width:640px)_and_(max-height:820px)]:h-[440px] [@media(min-width:640px)_and_(max-height:820px)]:scale-[.82]">
+          <div className="pointer-events-none absolute h-80 w-80 rounded-full bg-[#45c59b]/20 blur-[90px]" />
+          {PHONES.map((p, i) => <Phone key={p.label} index={i} progress={progress} />)}
+        </div>
+        <div className="relative mt-6 h-6 w-full">
+          {PHONES.map((p, i) => <Caption key={p.label} index={i} progress={progress} label={p.label} />)}
         </div>
       </div>
     </section>
   );
 }
-//hello//

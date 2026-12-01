@@ -18,16 +18,42 @@ const hoverLift = {
   whileHover: { y: -6, scale: 1.015, transition: { type: "spring", stiffness: 300, damping: 20 } },
 };
 
+const WAVE = "M0 60 C20 60 26 30 44 46 S70 74 90 42 S116 20 138 48 S168 70 192 38 S220 18 244 46 S276 68 300 34 S330 24 360 44";
+
 function Waveform() {
   return (
-    <svg viewBox="0 0 360 90" className="mt-6 h-20 w-full overflow-visible">
+    <svg viewBox="0 0 360 90" preserveAspectRatio="none" className="mt-auto h-28 w-full overflow-visible pt-6">
+      <defs>
+        <linearGradient id="jj-wave-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#45c59b" stopOpacity=".25" />
+          <stop offset="100%" stopColor="#45c59b" stopOpacity="0" />
+        </linearGradient>
+      </defs>
       <Motion.path
-        d="M0 60 C20 60 26 30 44 46 S70 74 90 42 S116 20 138 48 S168 70 192 38 S220 18 244 46 S276 68 300 34 S330 24 360 44"
-        fill="none" stroke="#0d8b68" strokeWidth="3" strokeLinecap="round"
+        d={`${WAVE} L360 90 L0 90 Z`}
+        fill="url(#jj-wave-fill)"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 1, delay: 1 }}
+      />
+      <Motion.path
+        d={WAVE}
+        fill="none" stroke="#0d8b68" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke"
         initial={{ pathLength: 0, opacity: 0 }}
         whileInView={{ pathLength: 1, opacity: 1 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ pathLength: { duration: 1.4, ease: EASE, delay: 0.15 }, opacity: { duration: 0.3 } }}
+      />
+      {/* a bright "live" segment keeps sweeping along the trace */}
+      <Motion.path
+        d={WAVE}
+        fill="none" stroke="#7ee6bd" strokeWidth="3.5" strokeLinecap="round" vectorEffect="non-scaling-stroke"
+        className="jj-glow"
+        initial={{ pathLength: 0.12, pathOffset: 0, opacity: 0 }}
+        whileInView={{ pathOffset: [0, 0.88], opacity: [0, 1, 1, 0] }}
+        viewport={{ once: false, margin: "-80px" }}
+        transition={{ duration: 2.6, delay: 1.6, repeat: Infinity, repeatDelay: 0.4, ease: "easeInOut" }}
       />
     </svg>
   );
@@ -69,8 +95,16 @@ export default function HealthModulesGrid() {
           variants={container}
           className="mt-16 grid auto-rows-[minmax(160px,auto)] gap-4 md:grid-cols-6"
         >
-          <Motion.div {...hoverLift} variants={cardVariant({ x: -30 })} className="rounded-[1.6rem] bg-[#10211d] p-8 text-white md:col-span-4 md:row-span-2">
-            <HeartPulse className="h-5 w-5 text-[#45c59b]" />
+          <Motion.div {...hoverLift} variants={cardVariant({ x: -30 })} className="flex flex-col rounded-[1.6rem] bg-[#10211d] p-8 text-white md:col-span-4 md:row-span-2">
+            <div className="flex items-center justify-between">
+              <Motion.span className="inline-block" animate={{ scale: [1, 1.25, 1, 1.12, 1] }} transition={{ duration: 0.85, repeat: Infinity, repeatDelay: 0.2 }}>
+                <HeartPulse className="h-5 w-5 text-[#45c59b]" />
+              </Motion.span>
+              <span className="jj-mono flex items-center gap-1.5 text-[9px] uppercase tracking-[.2em] text-[#45c59b]">
+                <span className="relative flex h-1.5 w-1.5"><span className="jj-pulse-ring absolute inset-0 rounded-full bg-[#45c59b]" /><span className="relative h-1.5 w-1.5 rounded-full bg-[#45c59b]" /></span>
+                Live
+              </span>
+            </div>
             <p className="jj-mono mt-6 text-xs uppercase tracking-[.2em] text-white/45">Heart rate</p>
             <p className="mt-3 text-6xl font-semibold tracking-[-.05em]">72 <small className="text-lg font-normal text-white/45">BPM</small></p>
             <Waveform />

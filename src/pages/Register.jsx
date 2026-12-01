@@ -256,9 +256,14 @@ function Register() {
       alert('Account verified successfully!')
       
       // Store tokens and user data if provided after OTP verification
-      if (response.data.access && response.data.refresh) {
+      const hasTokens = !!(response.data.access && response.data.refresh)
+
+      if (hasTokens && type === 'institution') {
+        // Store the institution entity (same as Login does) so the institution dashboard can read it
+        storeTokens(response.data.access, response.data.refresh, response.data.institution || response.data.user)
+      } else if (hasTokens) {
         storeTokens(response.data.access, response.data.refresh, response.data.user)
-        
+
         // Check if profile is incomplete
         if (response.data.user) {
           const requiredFields = ['first_name', 'last_name', 'birthdate', 'gender', 'height', 'weight', 'blood_group'];
@@ -275,8 +280,13 @@ function Register() {
       // Close popup and optionally redirect to login
       setShowOtpPopup(false)
       setOtp('')
-      
-      navigate('/dashboard')
+
+      if (type === 'institution') {
+        // Institutions go to their own dashboard; if no tokens were returned, they need to log in first
+        navigate(hasTokens ? '/institution-dashboard' : '/login')
+      } else {
+        navigate('/dashboard')
+      }
       
     } catch (error) {
       console.error('OTP verification failed:', error)
@@ -334,9 +344,16 @@ function Register() {
       const data = await response.json()
       console.log('Google login successful:', data)
       
+      if (type === 'institution') {
+        // Store the institution entity (same as Login does) and go to the institution dashboard
+        storeTokens(data.access, data.refresh, data.institution || data.user)
+        navigate('/institution-dashboard')
+        return
+      }
+
       // Store tokens and user data
       storeTokens(data.access, data.refresh, data.user)
-      
+
       // Check if profile is incomplete
       if (data.user) {
         const requiredFields = ['first_name', 'last_name', 'birthdate', 'gender', 'height', 'weight', 'blood_group'];

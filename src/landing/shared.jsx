@@ -34,11 +34,28 @@ export const GLOBAL_STYLES = `
 .jj-draw { stroke-dasharray: var(--len, 420); stroke-dashoffset: var(--len, 420); animation: jj-draw 1.8s ease forwards; }
 @keyframes jj-draw { to { stroke-dashoffset: 0 } }
 
+.jj-pulse-ring { animation: jj-pulse-ring 2.4s cubic-bezier(.16,1,.3,1) infinite; }
+@keyframes jj-pulse-ring { 0% { transform: scale(.6); opacity: .7 } 100% { transform: scale(1.9); opacity: 0 } }
+
+.jj-spin-slow { animation: jj-spin 38s linear infinite; }
+.jj-spin-rev { animation: jj-spin 26s linear infinite reverse; }
+@keyframes jj-spin { to { transform: rotate(360deg) } }
+
+.jj-twinkle { animation: jj-twinkle 3.2s ease-in-out infinite; }
+@keyframes jj-twinkle { 0%,100% { opacity: .15 } 50% { opacity: .9 } }
+
+.jj-shimmer { background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.35) 50%, transparent 80%); background-size: 220% 100%; animation: jj-shimmer 2.8s ease-in-out infinite; }
+@keyframes jj-shimmer { from { background-position: 120% 0 } to { background-position: -120% 0 } }
+
+.jj-fade-x { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.jj-glow { filter: drop-shadow(0 0 6px rgba(69,197,155,.75)) drop-shadow(0 0 18px rgba(69,197,155,.35)); }
+
 .jj-scrollbar-none { scrollbar-width: none; }
 .jj-scrollbar-none::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .jj-float, .jj-float-delay, .jj-marquee-track, .jj-draw { animation: none !important; }
+  .jj-float, .jj-float-delay, .jj-marquee-track, .jj-draw, .jj-pulse-ring, .jj-spin-slow, .jj-spin-rev, .jj-twinkle, .jj-shimmer { animation: none !important; }
+  .jj-draw { stroke-dashoffset: 0; }
 }
 `;
 
@@ -53,7 +70,7 @@ const TONES = {
   slate: "radial-gradient(130% 120% at 30% 0%, #9fe3c8 0%, #3f8f74 26%, #16332c 55%, #081310 100%)",
 };
 
-export function Visual({ id, label, tone = "forest", Icon, className = "", focus = "50% 50%", overlay = "bottom", grid = false, fit = "cover" }) {
+export function Visual({ id, tone = "forest", Icon, className = "", focus = "50% 50%", overlay = "bottom", grid = false, fit = "cover" }) {
   const src = MEDIA[id];
   const mobileSrc = MEDIA_MOBILE[id];
   const overlayClass =
@@ -71,7 +88,6 @@ export function Visual({ id, label, tone = "forest", Icon, className = "", focus
           {grid && <div className="jj-grid-lines absolute inset-0 opacity-40" />}
           {Icon && !src && <Icon className="absolute left-1/2 top-1/2 h-1/2 w-1/2 -translate-x-1/2 -translate-y-1/2 text-white/[.07]" strokeWidth={0.55} />}
           {!src && <div className="jj-grain" />}
-          {!src && <span className="jj-mono absolute bottom-5 left-5 text-[10px] uppercase tracking-[.22em] text-white/40">Photo — {label}</span>}
         </div>
       )}
       {src && (
@@ -102,18 +118,23 @@ export function Kicker({ index, children, tone = "light" }) {
 }
 
 export function MaskLine({ children, delay = 0, className = "" }) {
+  // The in-view trigger lives on the (unclipped) wrapper: the inner line starts
+  // fully translated out of its overflow-hidden mask, so observing it directly
+  // reports zero intersection and the line would never reveal.
   return (
-    <span className="block overflow-hidden pb-[.1em]">
+    <Motion.span
+      className="block overflow-hidden pb-[.1em]"
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: "-40px" }}
+    >
       <Motion.span
         className={`block ${className}`}
-        initial={{ y: "110%" }}
-        whileInView={{ y: 0 }}
-        viewport={{ once: true, margin: "-70px" }}
-        transition={{ duration: 0.85, delay, ease: EASE_OUT }}
+        variants={{ hidden: { y: "110%" }, show: { y: 0, transition: { duration: 0.85, delay, ease: EASE_OUT } } }}
       >
         {children}
       </Motion.span>
-    </span>
+    </Motion.span>
   );
 }
 

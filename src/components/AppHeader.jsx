@@ -18,10 +18,10 @@ export default function AppHeader() {
   }, []);
 
   const navItems = [
-    { name: 'Lifestyle', href: '/#lifestyle' },
+    { name: 'Lifestyle', href: '/#fitness' },
     { name: 'Leaderboard', href: '/leaderboard' },
-    { name: 'About', href: '/#about' },
-    { name: 'Features', href: '/#features' },
+    { name: 'About', href: '/#wearable' },
+    { name: 'Features', href: '/#data' },
     { name: 'Blogs', href: '/blogs' },
     { name: 'Downloads', href: '/downloads' },
     { name: 'Contact', href: '/#contact' },
@@ -85,7 +85,9 @@ export default function AppHeader() {
     ? isScrolled
       ? 'bg-white/95 backdrop-blur-xl shadow-lg border-b border-gray-200'
       : 'bg-white shadow-sm border-b border-gray-100'
-    : 'bg-transparent';
+    : isScrolled
+      ? 'bg-[#081310]/90 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,.18)]'
+      : 'bg-transparent border-b border-transparent';
 
   // Nav link classes
   const navLinkBase = isBlogs
