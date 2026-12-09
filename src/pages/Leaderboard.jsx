@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import AppHeader from '../components/AppHeader';
+import SiteFooter from '../components/SiteFooter';
 import { getPublicLeaderboard, getPublicDailyLeaderboard, getPublicLeaderboardChallenges } from '../lib/api';
 
 const API_BASE_URL = 'https://jeewanjyoti-backend.smart.org.np';
@@ -346,7 +347,7 @@ export default function LeaderboardPage() {
   }, [fetchLeaderboard, fetchDailyLeaderboard, fetchChallenges]);
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-28 pb-16 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50">
       <AppHeader />
 
       <style>{`
@@ -356,7 +357,7 @@ export default function LeaderboardPage() {
         }
       `}</style>
 
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl px-4 pt-28 pb-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_1fr_260px] lg:items-start">
           <div className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:space-y-5 lg:overflow-y-auto lg:pr-1">
             <Sidebar leaders={leaders} loading={leadersLoading} />
@@ -372,6 +373,8 @@ export default function LeaderboardPage() {
           </div>
         </div>
       </div>
+
+      <SiteFooter />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Edit, Trash2, Plus } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
+import SiteFooter from '../components/SiteFooter';
 
 const API_BASE_URL = 'https://jeewanjyoti-backend.smart.org.np/api';
 const BLOGS_ENDPOINT = `${API_BASE_URL}/blogs`;
@@ -497,6 +498,8 @@ function Blogs() {
           )}
         </AnimatePresence>
       </motion.div>
+
+      <SiteFooter />
     </div>
   );
 }

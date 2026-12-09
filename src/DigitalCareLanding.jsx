@@ -1,7 +1,7 @@
 import { useReducedMotion } from "framer-motion";
-import jjlogo from "./assets/jjlogo.png";
 import { GLOBAL_STYLES } from "./landing/shared";
 import AppHeader from "./components/AppHeader";
+import SiteFooter from "./components/SiteFooter";
 import CinematicHero from "./landing/CinematicHero";
 import WearableReveal from "./landing/WearableReveal";
 import HealthModulesGrid from "./landing/HealthModulesGrid";
@@ -15,6 +15,7 @@ import PhoneShowcase from "./landing/PhoneShowcase";
 import DashboardModules from "./landing/DashboardModules";
 import CommunitySection from "./landing/CommunitySection";
 import DeviceShowcase from "./landing/DeviceShowcase";
+import PreorderBanner from "./landing/PreorderBanner";
 import GetStartedBanner from "./landing/GetStartedBanner";
 import CareEcosystem from "./landing/CareEcosystem";
 import FinalCTA from "./landing/FinalCTA";
@@ -51,33 +52,13 @@ export default function DigitalCareLanding() {
         <DashboardModules />
         <CommunitySection />
         <DeviceShowcase />
+        <PreorderBanner />
         <GetStartedBanner />
         <CareEcosystem />
         <FinalCTA onStart={start} onNavigate={go} />
       </main>
 
-      <footer id="contact" className="jj-dark border-t border-white/10 px-6 py-14 lg:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-10 md:flex-row">
-          <div>
-            <div className="flex items-center gap-3">
-              <img src={jjlogo} alt="Digital Care" className="h-9 w-9 rounded-xl" />
-              <span className="font-semibold tracking-[.14em]">DIGITAL CARE</span>
-            </div>
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/45">Your health, always connected. Digital care for the people and patterns that matter.</p>
-          </div>
-          <div className="grid grid-cols-2 gap-x-12 gap-y-3 text-sm text-white/55">
-            <button onClick={() => go("data")} className="text-left hover:text-[#45c59b]">Health monitoring</button>
-            <button onClick={() => go("fitness")} className="text-left hover:text-[#45c59b]">Fitness</button>
-            <button onClick={() => go("family")} className="text-left hover:text-[#45c59b]">Family care</button>
-            <button onClick={() => go("ai")} className="text-left hover:text-[#45c59b]">AI insights</button>
-            <button onClick={() => go("community")} className="text-left hover:text-[#45c59b]">Community</button>
-            <a href="/blogs" className="hover:text-[#45c59b]">Stories</a>
-          </div>
-        </div>
-        <div className="mx-auto mt-12 max-w-7xl border-t border-white/10 pt-5 text-xs text-white/35">
-          © {new Date().getFullYear()} Digital Care · Built in Nepal
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

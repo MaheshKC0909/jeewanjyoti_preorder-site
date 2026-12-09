@@ -1,14 +1,20 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
+import { Menu, X, ArrowRight } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import jjlogo from "../assets/jjlogo.png";
+
+// Design tokens shared with the landing page (see src/landing/shared.jsx)
+const MINT = "#45c59b";
 
 export default function AppHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
   useEffect(() => {
     const handle = () => setIsScrolled(window.scrollY > 30);
@@ -18,11 +24,10 @@ export default function AppHeader() {
   }, []);
 
   const navItems = [
-    { name: 'Lifestyle', href: '/#fitness' },
+    { name: 'Home', href: '/' },
     { name: 'Leaderboard', href: '/leaderboard' },
-    { name: 'About', href: '/#wearable' },
-    { name: 'Features', href: '/#data' },
     { name: 'Blogs', href: '/blogs' },
+    { name: 'Pre-order', href: '/preorder' },
     { name: 'Downloads', href: '/downloads' },
     { name: 'Contact', href: '/#contact' },
   ];
@@ -56,7 +61,8 @@ export default function AppHeader() {
 
     if (href.startsWith('/#')) {
       const targetHash = href.substring(1); // e.g. "#pricing"
-      if (location.pathname === '/') {
+      // Already on home page, or the section (e.g. the footer's #contact) exists on this page — smooth scroll
+      if (location.pathname === '/' || document.querySelector(targetHash)) {
         // Already on home page — smooth scroll
         scrollToSection(targetHash);
       } else {
@@ -78,106 +84,113 @@ export default function AppHeader() {
     }
   };
 
-  const isBlogs = location.pathname === '/blogs';
+  // Pages with a light background get the light header theme
+  const LIGHT_PAGES = ['/blogs', '/leaderboard'];
+  const isLight = LIGHT_PAGES.includes(location.pathname);
 
-  // Header background classes
-  const headerBg = isBlogs
+  const headerBg = isLight
     ? isScrolled
-      ? 'bg-white/95 backdrop-blur-xl shadow-lg border-b border-gray-200'
-      : 'bg-white shadow-sm border-b border-gray-100'
+      ? 'bg-white/90 backdrop-blur-xl border-b border-black/[0.07] shadow-[0_8px_30px_rgba(16,33,29,.06)]'
+      : 'bg-white border-b border-black/[0.05]'
     : isScrolled
-      ? 'bg-[#081310]/90 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,.18)]'
+      ? 'bg-[#081310]/85 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,.18)]'
       : 'bg-transparent border-b border-transparent';
 
-  // Nav link classes
-  const navLinkBase = isBlogs
-    ? 'text-gray-600 hover:text-emerald-600'
-    : 'text-white/80 hover:text-white';
+  const wordmark = isLight ? 'text-[#10211d]' : 'text-white';
+  const linkIdle = isLight ? 'text-[#5c7169] hover:text-[#10211d]' : 'text-white/60 hover:text-white';
+  const linkActive = isLight ? 'text-[#0d8b68]' : 'text-white';
 
-  // Mobile menu button classes
-  const mobileButtonClass = isBlogs
-    ? 'lg:hidden p-2 text-gray-600 hover:text-gray-900 rounded-xl transition-colors'
-    : 'lg:hidden p-2 text-white/80 hover:text-white rounded-xl transition-colors';
+  const isActive = (href) => !href.startsWith('/#') && href === location.pathname;
 
   return (
-    <motion.header
-      initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }}
-      className={`fixed top-0 w-full z-50 transition-all duration-500 ${headerBg}`}
-    >
-      <nav className="px-6 py-3">
-        <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between">
-          <motion.div whileHover={{ scale: 1.03 }} className="cursor-pointer flex items-center gap-2 md:gap-3" onClick={handleLogoClick}>
-            <img src={jjlogo} alt="JJ Logo" className="h-8 w-8 md:h-10 md:w-10 object-contain" />
-            <h1 className={`text-xl md:text-2xl font-bold whitespace-nowrap truncate ${isBlogs ? 'text-blue-500' : 'text-white'}`}>DIGITAL CARE</h1>
-          </motion.div>
+    <>
+      <motion.div
+        className="fixed left-0 top-0 z-[60] h-[3px] w-full origin-left"
+        style={{ scaleX: progress, backgroundColor: MINT }}
+      />
+      <motion.header
+        initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }}
+        className={`fixed top-0 w-full z-50 transition-all duration-500 ${headerBg}`}
+        style={{ fontFamily: "'DM Sans', sans-serif" }}
+      >
+        <nav className={`px-6 lg:px-10 transition-[padding] duration-300 ${isScrolled ? 'py-2.5' : 'py-4'}`}>
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between gap-6">
+              <a href="/" onClick={handleLogoClick} className="flex items-center gap-3 shrink-0">
+                <img src={jjlogo} alt="Digital Care" className="h-8 w-8 rounded-lg object-contain" />
+                <span className={`text-sm font-semibold tracking-[.14em] whitespace-nowrap ${wordmark}`}>DIGITAL CARE</span>
+              </a>
 
-          <div className="hidden lg:flex items-center gap-8">
-            {navItems.map((item, i) => {
-              const isActive = item.href === '/blogs' && isBlogs;
-              return (
-                <motion.a key={item.name} href={item.href} onClick={(e) => handleNavClick(item.href, e)}
-                  initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
-                  className={`${isActive ? 'text-emerald-600 font-semibold' : navLinkBase} font-medium transition-colors duration-200 text-sm tracking-wide`}>{item.name}
-                </motion.a>
-              );
-            })}
-          </div>
-
-          <div className="hidden lg:flex items-center gap-3">
-            <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-              onClick={() => window.location.assign('/login')}
-              className={`px-5 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${
-                isBlogs
-                  ? 'text-emerald-600 border border-emerald-500/40 hover:bg-emerald-50'
-                  : 'text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/10'
-              }`}>Login</motion.button>
-            <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-              onClick={() => window.location.assign('/register')}
-              className="px-5 py-2 text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl transition-all duration-200">Join Us</motion.button>
-          </div>
-
-          <motion.button whileTap={{ scale: 0.9 }}
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className={mobileButtonClass}>
-            {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </motion.button>
-        </div>
-
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-              className={`lg:hidden mt-4 rounded-2xl overflow-hidden border ${
-                isBlogs
-                  ? 'bg-white shadow-xl border-gray-200'
-                  : 'bg-slate-800/90 backdrop-blur-xl border-emerald-500/10'
-              }`}>
-              <div className="py-4">
-                {navItems.map((item) => (
-                  <a key={item.name} href={item.href}
-                    className={`block px-6 py-3 font-medium transition-all duration-200 ${
-                      isBlogs
-                        ? 'text-gray-700 hover:text-emerald-600 hover:bg-emerald-50'
-                        : 'text-slate-300 hover:text-emerald-400 hover:bg-emerald-500/5'
-                    }`}
-                    onClick={(e) => handleNavClick(item.href, e)}>{item.name}</a>
-                ))}
-                <div className={`mt-4 pt-4 px-6 flex gap-3 border-t ${isBlogs ? 'border-gray-200' : 'border-slate-700/50'}`}>
-                  <button onClick={() => window.location.assign('/login')}
-                    className={`flex-1 py-2.5 text-sm font-semibold rounded-xl border ${
-                      isBlogs
-                        ? 'text-emerald-600 border-emerald-500/40 hover:bg-emerald-50'
-                        : 'text-emerald-400 border-emerald-500/30'
-                    }`}>Login</button>
-                  <button onClick={() => window.location.assign('/register')}
-                    className="flex-1 py-2.5 text-sm font-semibold bg-emerald-500 text-white rounded-xl">Join Us</button>
-                </div>
+              <div className="hidden lg:flex items-center gap-7 text-sm">
+                {navItems.map((item, i) => {
+                  const active = isActive(item.href);
+                  return (
+                    <motion.a key={item.name} href={item.href} onClick={(e) => handleNavClick(item.href, e)}
+                      initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
+                      className={`group relative py-1 transition-colors duration-200 ${active ? linkActive : linkIdle}`}>
+                      {item.name}
+                      <span className={`absolute -bottom-0.5 left-0 h-px bg-[#45c59b] transition-all duration-300 ${active ? 'w-full' : 'w-0 group-hover:w-full'}`} />
+                    </motion.a>
+                  );
+                })}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        </div>
-      </nav>
-    </motion.header>
+
+              <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+                <button
+                  onClick={() => navigate('/login')}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                    isLight
+                      ? 'text-[#10211d] border border-black/10 hover:border-[#0d8b68]/40 hover:text-[#0d8b68]'
+                      : 'text-white border border-white/15 hover:border-white/30 hover:bg-white/[0.06]'
+                  }`}>Login</button>
+                <button
+                  onClick={() => navigate('/register')}
+                  className="rounded-full bg-[#45c59b] px-4 py-2 text-sm font-semibold text-[#10211d] transition-transform hover:scale-105">
+                  Join us <ArrowRight className="ml-1 inline h-4 w-4" />
+                </button>
+              </div>
+
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label="Toggle menu"
+                className={`lg:hidden p-2 rounded-full transition-colors ${isLight ? 'text-[#10211d] hover:bg-black/5' : 'text-white/80 hover:text-white hover:bg-white/10'}`}>
+                {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {isMobileMenuOpen && (
+                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
+                  className={`lg:hidden mt-4 rounded-[1.75rem] overflow-hidden border ${
+                    isLight
+                      ? 'bg-white border-black/[0.07] shadow-[0_20px_50px_rgba(16,33,29,.1)]'
+                      : 'bg-[#10211d]/95 backdrop-blur-xl border-white/10'
+                  }`}>
+                  <div className="py-4">
+                    {navItems.map((item) => (
+                      <a key={item.name} href={item.href}
+                        className={`block px-6 py-3 text-sm font-medium transition-colors ${
+                          isLight
+                            ? 'text-[#10211d] hover:text-[#0d8b68] hover:bg-[#f5f8f5]'
+                            : 'text-white/70 hover:text-[#45c59b] hover:bg-white/[0.04]'
+                        } ${isActive(item.href) ? (isLight ? '!text-[#0d8b68]' : '!text-[#45c59b]') : ''}`}
+                        onClick={(e) => handleNavClick(item.href, e)}>{item.name}</a>
+                    ))}
+                    <div className={`mt-4 pt-4 px-6 flex gap-3 border-t ${isLight ? 'border-black/[0.07]' : 'border-white/10'}`}>
+                      <button onClick={() => navigate('/login')}
+                        className={`flex-1 py-2.5 text-sm font-semibold rounded-full border ${
+                          isLight ? 'text-[#10211d] border-black/10' : 'text-white border-white/15'
+                        }`}>Login</button>
+                      <button onClick={() => navigate('/register')}
+                        className="flex-1 py-2.5 text-sm font-semibold bg-[#45c59b] text-[#10211d] rounded-full">Join us</button>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </nav>
+      </motion.header>
+    </>
   );
 }

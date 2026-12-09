@@ -10,6 +10,8 @@ import MappingSuccess from './lib/MappingSuccess'
 import Blogs from './pages/Blogs'
 import Leaderboard from './pages/Leaderboard'
 import GetStarted from './pages/GetStarted'
+import LegalPage from './pages/LegalPage'
+import Preorder from './pages/Preorder'
 
 function App() {
   return (
@@ -26,6 +28,10 @@ function App() {
       <Route path="/blogs" element={<Blogs />} />
       <Route path="/leaderboard" element={<Leaderboard />} />
       <Route path="/downloads" element={<GetStarted />} />
+      <Route path="/preorder" element={<Preorder />} />
+      <Route path="/buy" element={<Navigate to="/preorder" replace />} />
+      <Route path="/privacy" element={<LegalPage type="privacy" />} />
+      <Route path="/terms" element={<LegalPage type="terms" />} />
       <Route path="/get-started" element={<Navigate to="/downloads" replace />} />
     </Routes>
   )
