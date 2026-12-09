@@ -515,6 +515,27 @@ export async function getHRVData(userId = null, date = null, range = null) {
 }
 
 /**
+ * Get blood glucose data (mmol/L)
+ * @param {string} userId - Optional user ID
+ * @param {string} date - Optional single date filter (YYYY-MM-DD)
+ * @param {string} range - Optional range filter (24h, 7d, 30d). 7d/30d return daily
+ *   aggregates: { day, avg_blood_glucose, min_blood_glucose, max_blood_glucose }
+ * @param {string} deviceId - Optional device ID filter
+ * @returns {Promise<Array>} Readings ({ device_id, date, blood_glucose, risk_level, user }) or daily rows
+ */
+export async function getBloodGlucoseData(userId = null, date = null, range = null, deviceId = null) {
+  const userData = getUserData();
+  const endpoint = (userData?.institution_type && !isAdminUser(userData)) ? 'institution_blood_glucose_data' : 'blood_glucose_data';
+  const params = new URLSearchParams();
+  if (userId) params.set('user_id', userId);
+  if (date) params.set('date', date);
+  else params.set('range', range || '24h');
+  if (deviceId) params.set('device_id', deviceId);
+  params.set('page_size', '400');
+  return await fetchAllPages(`/api/${endpoint}/?${params.toString()}`);
+}
+
+/**
  * Get Steps data
  * @param {string} userId - Optional user ID
  * @param {string} date - Optional single date filter (YYYY-MM-DD)
@@ -670,6 +691,41 @@ export async function getBatteryStatus(userId = null) {
     throw new Error('Failed to fetch battery status');
   }
   return await response.json();
+}
+
+/**
+ * Get stored ECG records.
+ * @param {string|number|null} userId - Optional patient/mapped user ID (omit for self)
+ * @param {boolean} latest - When true, returns only the latest completed ECG (single object or null)
+ * @returns {Promise<Array|object|null>} Array of ECG records, or one record when latest=true
+ */
+export async function getECGList(userId = null, latest = false) {
+  const params = new URLSearchParams()
+  if (userId) params.set('user_id', userId)
+  if (latest) params.set('latest', 'true')
+  const qs = params.toString()
+  const response = await apiRequest(`/api/ecg/${qs ? `?${qs}` : ''}`)
+  if (latest && response.status === 404) return null
+  if (!response.ok) {
+    throw new Error('Failed to fetch ECG records')
+  }
+  const data = await response.json()
+  if (latest) return data && data.id ? data : null
+  // Tolerate paginated responses as well as plain arrays
+  return Array.isArray(data) ? data : (data?.results || [])
+}
+
+/**
+ * Get a single stored ECG record by ID.
+ * @param {string|number} ecgId - ECG record ID
+ * @returns {Promise<object>} ECG record
+ */
+export async function getECGById(ecgId) {
+  const response = await apiRequest(`/api/ecg/${ecgId}/`)
+  if (!response.ok) {
+    throw new Error('Failed to fetch ECG record')
+  }
+  return await response.json()
 }
 
 /**

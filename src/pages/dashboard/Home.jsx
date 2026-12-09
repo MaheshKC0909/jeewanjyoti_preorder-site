@@ -10,6 +10,8 @@ import ActivitySummary from '../../components/ActivitySummary';
 import StressDataComponent from '../../components/StressDataComponent';
 import HRVDataComponent from '../../components/HRVDataComponent';
 import BloodPressureDataComponent from '../../components/BloodPressureDataComponent';
+import ECGHistoryComponent from '../../components/ECGHistoryComponent';
+import BloodGlucoseDataComponent from '../../components/BloodGlucoseDataComponent';
 
 const InsightCard = ({ title, icon: Icon, text, darkMode, accentColor }) => {
   if (!text) return null;
@@ -686,6 +688,21 @@ const HomeTab = ({
             dateRange={globalDateRange}
           />
         </div>
+      </div>
+
+      {/* Blood glucose */}
+      <div className="mb-6 md:mb-8">
+        <BloodGlucoseDataComponent
+          darkMode={darkMode}
+          onLoadingStateChange={(loading) => handleDataLoading('bloodGlucose', loading)}
+          selectedUserId={selectedUserId}
+          dateRange={globalDateRange}
+        />
+      </div>
+
+      {/* Stored ECG recordings */}
+      <div className="mb-6 md:mb-8">
+        <ECGHistoryComponent darkMode={darkMode} selectedUserId={selectedUserId} />
       </div>
 
       {/* Health Insights */}
